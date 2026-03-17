@@ -1,0 +1,14 @@
+{
+    "name": "vlad/console-email-client",
+    "description": "A simple console-based email client",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
