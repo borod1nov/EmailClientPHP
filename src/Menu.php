@@ -6,7 +6,7 @@ class Menu
 {
     private ImapClient $imap;
     private SmtpClient $smtp;
-    private int $emailLimit = 10;
+    private int $emailLimit = 3;
 
     public function __construct(ImapClient $imap, SmtpClient $smtp)
     {
@@ -28,7 +28,7 @@ class Menu
                     $this->showInbox();
                     break;
                 case '2':
-                    $this->composEmail();
+                    $this->changeEmailLimit();
                     break;
                 case '3':
                     echo "Goodbye!\n";
@@ -44,7 +44,7 @@ class Menu
     {
         echo "\n=== Console Email Client ===\n";
         echo "1. Inbox\n";
-        echo "2. Compose email\n";
+        echo "2. Change inbox limit (current: {$this->emailLimit})\n";
         echo "3. Exit\n";
     }
 
@@ -93,6 +93,25 @@ class Menu
         echo "---\n";
 
         readline('Press Enter to go back...');
+    }
+
+    private function changeEmailLimit(): void
+    {
+        echo "\n--- Change Inbox Limit ---\n";
+        echo "1. Show 3 emails\n";
+        echo "2. Show 5 emails\n";
+        echo "3. Show 10 emails\n";
+
+        $choice = trim(readline('> '));
+
+        $limits = ['1' => 3, '2' => 5, '3' => 10];
+
+        if (isset($limits[$choice])) {
+            $this->emailLimit = $limits[$choice];
+            echo "Limit set to {$this->emailLimit}.\n";
+        } else {
+            echo "Invalid option.\n";
+        }
     }
 
     private function composEmail(): void
