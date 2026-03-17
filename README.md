@@ -1,11 +1,8 @@
 # Console Email Client
 
 A simple console-based email client written in PHP.  
-Supports reading incoming emails via IMAP and sending emails via SMTP.
+Supports reading incoming emails via IMAP.
 
-## Author
-
-Vlad
 
 ## Requirements
 
@@ -29,10 +26,9 @@ php main.php
 
 ## Features
 
-- View inbox (choose to display 5, 10, or 20 emails)
+- View inbox (choose to display 3, 5, or 10 emails)
 - Read individual emails
-- Reply to emails
-- Send new emails
+- Delete individual emails
 
 ## License
 
