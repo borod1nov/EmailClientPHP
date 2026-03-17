@@ -6,7 +6,7 @@ class Menu
 {
     private ImapClient $imap;
     private SmtpClient $smtp;
-    private int $emailLimit = 3;
+    private int $emailLimit = 5;
 
     public function __construct(ImapClient $imap, SmtpClient $smtp)
     {
@@ -31,6 +31,9 @@ class Menu
                     $this->changeEmailLimit();
                     break;
                 case '3':
+                    $this->searchBySubject();
+                    break;
+                case '4':
                     echo "Goodbye!\n";
                     $this->imap->disconnect();
                     exit(0);
@@ -45,7 +48,8 @@ class Menu
         echo "\n=== Console Email Client ===\n";
         echo "1. Inbox\n";
         echo "2. Change inbox limit (current: {$this->emailLimit})\n";
-        echo "3. Exit\n";
+        echo "3. Search by subject\n";
+        echo "4. Exit\n";
     }
 
     private function showInbox(): void
@@ -74,15 +78,15 @@ class Menu
 
         $index = (int)$choice - 1;
         if (isset($emails[$index])) {
-            $this->readEmail($emails[$index]['number']);
+            $this->readEmail($emails[$index]['uid']);
         } else {
             echo "Invalid number.\n";
         }
     }
 
-    private function readEmail(int $number): void
+    private function readEmail(string $uid): void
     {
-        $email = $this->imap->getEmailBody($number);
+        $email = $this->imap->getEmailBody($uid);
 
         echo "\n--- Email ---\n";
         echo "From: {$email['from']}\n";
@@ -93,6 +97,50 @@ class Menu
         echo "---\n";
 
         readline('Press Enter to go back...');
+    }
+
+    private function searchBySubject(): void
+    {
+        $query = trim(readline('Enter subject to search: '));
+
+        if ($query === '') {
+            echo "Search query cannot be empty.\n";
+            return;
+        }
+
+        echo "\nSearching...\n";
+        $emails = $this->imap->getEmails(50);
+
+        $results = array_filter($emails, function ($email) use ($query) {
+            return stripos($email['subject'], $query) !== false;
+        });
+
+        if (empty($results)) {
+            echo "No emails found matching \"{$query}\".\n";
+            return;
+        }
+
+        $results = array_values($results);
+        echo "\n--- Search results for \"{$query}\" ---\n";
+        foreach ($results as $index => $email) {
+            $num = $index + 1;
+            echo "[{$num}] From: {$email['from']}\n";
+            echo "     Subject: {$email['subject']}\n";
+            echo "     Date: {$email['date']}\n\n";
+        }
+
+        $choice = trim(readline('Enter email number to read (or 0 to go back): '));
+
+        if ($choice === '0' || $choice === '') {
+            return;
+        }
+
+        $index = (int)$choice - 1;
+        if (isset($results[$index])) {
+            $this->readEmail($results[$index]['uid']);
+        } else {
+            echo "Invalid number.\n";
+        }
     }
 
     private function changeEmailLimit(): void
@@ -111,29 +159,6 @@ class Menu
             echo "Limit set to {$this->emailLimit}.\n";
         } else {
             echo "Invalid option.\n";
-        }
-    }
-
-    private function composEmail(): void
-    {
-        echo "\n--- Compose Email ---\n";
-        $to      = trim(readline('To: '));
-        $subject = trim(readline('Subject: '));
-        echo "Body (end with a line containing only a dot '.'):\n";
-
-        $lines = [];
-        while (true) {
-            $line = readline('');
-            if ($line === '.') break;
-            $lines[] = $line;
-        }
-        $body = implode("\n", $lines);
-
-        try {
-            $this->smtp->send($to, $subject, $body);
-            echo "Email sent successfully!\n";
-        } catch (\Exception $e) {
-            echo "Failed to send email: " . $e->getMessage() . "\n";
         }
     }
 }
